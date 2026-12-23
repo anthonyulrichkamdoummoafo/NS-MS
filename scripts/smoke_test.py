@@ -57,6 +57,23 @@ check('edit pupil keeping the same parent', status == 200 and len(saved['parents
 status, saved = call('PUT', f"/api/students/{pupil['id']}", {'firstName': 'Edited', 'lastName': 'Pupil'}, T)
 check('edit without parent list keeps parents', status == 200 and len(saved['parents']) == 1)
 
+def edit_parent(pupil_id, **changes):
+    body = {'firstName': 'Edited', 'lastName': 'Pupil',
+            'parents': [dict({'id': parent_id, 'firstName': 'Test', 'lastName': 'Parent'}, **changes)]}
+    return call('PUT', f'/api/students/{pupil_id}', body, T)[1]['parents'][0]
+
+p = edit_parent(pupil['id'], email='new@example.test', phone='600000000')
+check('parent email and phone saved from pupil form', p['email'] == 'new@example.test' and p['phone'] == '600000000')
+check('contact kept when not sent', edit_parent(pupil['id'])['email'] == 'new@example.test')
+check('blank clears contact', edit_parent(pupil['id'], email='')['email'] is None)
+
+sibling = call('POST', '/api/students', dict(new, firstName='Sibling',
+               parents=[{'id': parent_id, 'firstName': 'Test', 'lastName': 'Parent'}]), T)[1]
+replaced = edit_parent(pupil['id'], firstName='Different', lastName='Person')
+kept = call('GET', f"/api/students/{sibling['id']}", token=T)[1]['parents'][0]
+check('new name on a shared parent does not rename the sibling\'s parent',
+      kept['firstName'] == 'Test' and replaced['firstName'] == 'Different')
+
 account_url = f"/api/accounting/students/{pupil['id']}/account?academicYearId={year}"
 line = call('GET', account_url, token=T)[1]['lines'][0]
 call('POST', f"/api/accounting/charges?studentId={pupil['id']}&academicYearId={year}"

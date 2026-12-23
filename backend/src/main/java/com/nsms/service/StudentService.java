@@ -152,17 +152,30 @@ public class StudentService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "A pupil can have at most 2 parents");
         }
         for (ParentInput input : valid) {
-            ParentGuardian parent;
+            ParentGuardian parent = null;
             if (input.id() != null) {
-                parent = parentRepository.findById(input.id())
+                ParentGuardian existing = parentRepository.findById(input.id())
                         .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Parent not found"));
-            } else {
+                boolean sameName = existing.getFirstName().equalsIgnoreCase(input.firstName().trim())
+                        && existing.getLastName().equalsIgnoreCase(input.lastName().trim());
+                // This pupil's old links are already removed, so any link left belongs to a sibling.
+                // A new name on a shared parent means a different person: never rename it for siblings.
+                if (sameName || studentGuardianRepository.findByParentId(existing.getId()).isEmpty()) {
+                    existing.setFirstName(input.firstName().trim());
+                    existing.setLastName(input.lastName().trim());
+                    // null = not sent (keep), blank = cleared by the user
+                    if (input.email() != null) existing.setEmail(blankToNull(input.email()));
+                    if (input.phone() != null) existing.setPhone(blankToNull(input.phone()));
+                    parent = parentRepository.save(existing);
+                }
+            }
+            if (parent == null) {
                 parent = new ParentGuardian();
                 parent.setParentNumber(personNumberGenerator.allocate(startYear));
                 parent.setFirstName(input.firstName().trim());
                 parent.setLastName(input.lastName().trim());
-                parent.setEmail(input.email());
-                parent.setPhone(input.phone());
+                parent.setEmail(blankToNull(input.email()));
+                parent.setPhone(blankToNull(input.phone()));
                 parent.setRelationship(input.relationship());
                 parent = parentRepository.save(parent);
             }
@@ -174,6 +187,10 @@ public class StudentService {
             link.setFinanciallyResponsible(input.financiallyResponsible() == null || input.financiallyResponsible());
             studentGuardianRepository.save(link);
         }
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private StudentResponse toResponse(Student student) {
