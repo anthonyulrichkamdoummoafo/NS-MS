@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: nsms
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SERVER_PORT
+        value: 8080
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: NSMS_JWT_SECRET
+        generateValue: true
+      - key: NSMS_ADMIN_USERNAME
+        value: admin
+      - key: NSMS_ADMIN_PASSWORD
+        sync: false
+      - key: NSMS_CORS_ORIGINS
+        sync: false
+      - key: NSMS_MAIL_ENABLED
+        value: "false"

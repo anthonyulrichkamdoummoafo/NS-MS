@@ -1,0 +1,36 @@
+# Dependencies & builds
+**/node_modules/
+**/dist/
+**/target/
+**/.vite/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+**/uploads/
+*.pem
+*.key
+credentials*.json
+
+# IDE / OS / Cursor local
+.idea/
+.vscode/
+.cursor/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+**/hs_err_pid*
+
+# Local excel copies may contain pupil PII — keep out of public remotes if public
+# (private repo OK; still gitignored for safety of accidental public forks)
+data/excel/*.xlsx
+# Local overrides
+.env
+uploads/
+
+# Local tunnel / deploy helpers
+.deploy/
