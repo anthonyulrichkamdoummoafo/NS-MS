@@ -183,8 +183,8 @@ export function TeachersPage() {
               <tr key={t.id}>
                 <td><strong>{t.teacherNumber}</strong></td>
                 <td>{t.lastName} {t.firstName}</td>
-                <td>{t.email || t.phone || '—'}</td>
-                <td>{(t.classNames ?? []).join(', ') || '—'}</td>
+                <td>{t.email || t.phone || '-'}</td>
+                <td>{(t.classNames ?? []).join(', ') || '-'}</td>
                 <td>{t.active ? 'Yes' : 'No'}</td>
                 <td>
                   <div className="actions">
@@ -250,7 +250,7 @@ export function TeachersPage() {
         ) : (
           <>
             <p>
-              <strong>{detail.data.teacher.teacherNumber}</strong> — {detail.data.teacher.lastName}{' '}
+              <strong>{detail.data.teacher.teacherNumber}</strong>: {detail.data.teacher.lastName}{' '}
               {detail.data.teacher.firstName}
             </p>
             <p className="muted">

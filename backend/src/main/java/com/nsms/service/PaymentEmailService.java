@@ -56,7 +56,7 @@ public class PaymentEmailService {
         }
 
         String body = buildBody(account);
-        String subject = "NS-MS payment summary — " + account.studentName() + " (" + account.academicYearCode() + ")";
+        String subject = "NS-MS payment summary: " + account.studentName() + " (" + account.academicYearCode() + ")";
 
         if (!enabled) {
             log.info("Mail disabled. Would send to {}: {}\n{}", emails, subject, body);
@@ -81,7 +81,7 @@ public class PaymentEmailService {
         return """
                 Dear Parent/Guardian,
 
-                Payment summary for %s (ID %s) — academic year %s
+                Payment summary for %s (ID %s) for academic year %s
 
                 Total due: %s XAF
                 Total paid: %s XAF

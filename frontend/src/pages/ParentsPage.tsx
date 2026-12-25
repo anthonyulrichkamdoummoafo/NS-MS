@@ -191,7 +191,7 @@ export function ParentsPage() {
               <tr key={p.id}>
                 <td><strong>{p.parentNumber}</strong></td>
                 <td>{p.lastName} {p.firstName}</td>
-                <td>{p.email || p.phone || '—'}</td>
+                <td>{p.email || p.phone || '-'}</td>
                 <td>{p.childCount}</td>
                 <td>
                   <div className="actions">
@@ -251,7 +251,7 @@ export function ParentsPage() {
         ) : (
           <>
             <p>
-              <strong>{detail.data.parent.parentNumber}</strong> — {detail.data.parent.lastName}{' '}
+              <strong>{detail.data.parent.parentNumber}</strong>: {detail.data.parent.lastName}{' '}
               {detail.data.parent.firstName}
             </p>
             <p className="muted">
@@ -276,8 +276,8 @@ export function ParentsPage() {
                     <tr key={c.studentId}>
                       <td>{c.studentNumber}</td>
                       <td>{c.lastName} {c.firstName}</td>
-                      <td>{c.currentClassName || '—'}</td>
-                      <td>{c.currentYearCode || '—'}</td>
+                      <td>{c.currentClassName || '-'}</td>
+                      <td>{c.currentYearCode || '-'}</td>
                       <td><ButtonLink to={`/students/${c.studentId}`}>Open</ButtonLink></td>
                     </tr>
                   ))}

@@ -12,6 +12,8 @@ public class SpaForwardController {
 
     @GetMapping(value = {
             "/login",
+            "/privacy",
+            "/terms",
             "/years",
             "/years/**",
             "/classes",

@@ -105,7 +105,7 @@ export function YearsPage() {
               <tr key={y.id}>
                 <td><strong>{y.code}</strong></td>
                 <td>{y.label}</td>
-                <td>{y.startYear}–{y.endYear}</td>
+                <td>{y.startYear}-{y.endYear}</td>
                 <td>{y.active ? 'Active' : 'Inactive'}</td>
                 <td>
                   <div className="actions">
@@ -151,8 +151,8 @@ export function YearsPage() {
       <Modal open={mode === 'view'} title="Academic year" onClose={() => setMode(null)}>
         {selected && (
           <>
-            <p><strong>{selected.code}</strong> — {selected.label}</p>
-            <p className="muted">{selected.startYear}–{selected.endYear}</p>
+            <p><strong>{selected.code}</strong>: {selected.label}</p>
+            <p className="muted">{selected.startYear}-{selected.endYear}</p>
             <p>{selected.active ? 'This is the present (active) academic year.' : 'Inactive year.'}</p>
             <div className="actions">
               <button type="button" className="secondary" onClick={() => openEdit(selected)}>Edit</button>

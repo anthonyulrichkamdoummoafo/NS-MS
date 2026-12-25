@@ -8,6 +8,7 @@ import { ClassesPage } from './pages/ClassesPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { ImportPage } from './pages/ImportPage'
 import { LoginPage } from './pages/LoginPage'
+import { PrivacyPage, TermsPage } from './pages/LegalPages'
 import { ParentsPage } from './pages/ParentsPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { StudentDetailPage } from './pages/StudentDetailPage'
@@ -33,6 +34,8 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             <Route
               path="/"
               element={

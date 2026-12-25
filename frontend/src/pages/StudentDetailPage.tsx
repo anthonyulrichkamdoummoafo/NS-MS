@@ -163,8 +163,8 @@ export function StudentDetailPage() {
         {s.history.map((block) => (
           <div key={block.academicYearCode} style={{ marginBottom: '1.25rem' }}>
             <h3>{block.academicYearCode} · {block.schoolClassName} · {block.status}</h3>
-            <p><strong>Subjects:</strong> {block.subjects.map((x) => `${x.subjectCode} (coef ${x.coefficient})`).join(', ') || '—'}</p>
-            <p><strong>Teachers:</strong> {block.teachers.map((t) => `${t.teacherNumber} ${t.teacherName} — ${t.subjectName}`).join('; ') || '—'}</p>
+            <p><strong>Subjects:</strong> {block.subjects.map((x) => `${x.subjectCode} (coef ${x.coefficient})`).join(', ') || '-'}</p>
+            <p><strong>Teachers:</strong> {block.teachers.map((t) => `${t.teacherNumber} ${t.teacherName}: ${t.subjectName}`).join('; ') || '-'}</p>
             <p><strong>Results:</strong></p>
             {(block.results ?? []).length === 0 ? (
               <p className="muted">No results recorded yet for this year.</p>
@@ -267,7 +267,7 @@ export function StudentDetailPage() {
                   <option value="">Select fee…</option>
                   {account.data.lines.map((l) => (
                     <option key={l.feeCategoryId} value={l.feeCategoryId}>
-                      {l.feeCategoryName}{l.label ? ` — ${l.label}` : ''} (left {money(l.balance)})
+                      {l.feeCategoryName}{l.label ? `: ${l.label}` : ''} (left {money(l.balance)})
                     </option>
                   ))}
                 </select>
@@ -329,8 +329,8 @@ export function StudentDetailPage() {
                       <td>{new Date(p.paidAt).toLocaleString()}</td>
                       <td>{p.feeCategoryName}</td>
                       <td>{money(p.amount)} {p.currency}</td>
-                      <td>{p.method || '—'}</td>
-                      <td>{p.note || '—'}</td>
+                      <td>{p.method || '-'}</td>
+                      <td>{p.note || '-'}</td>
                       <td>
                         <button type="button" className="secondary" onClick={() => exportOneReceipt(p.id)}>
                           PDF

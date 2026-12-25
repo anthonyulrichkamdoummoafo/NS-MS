@@ -150,9 +150,9 @@ export function ClassesPage() {
                 <td><strong>{c.name}</strong></td>
                 <td>{c.academicYearCode}</td>
                 <td>{c.gradeLevelName}</td>
-                <td>{tuitionByClass.has(c.id) ? `${money(tuitionByClass.get(c.id)!)} XAF` : '—'}</td>
+                <td>{tuitionByClass.has(c.id) ? `${money(tuitionByClass.get(c.id)!)} XAF` : '-'}</td>
                 <td>{c.studentCount ?? 0}</td>
-                <td>{c.classTeacherName || '—'}</td>
+                <td>{c.classTeacherName || '-'}</td>
                 <td>
                   <div className="actions">
                     <ButtonLink to={`/classes/${c.id}`} variant="primary">Open</ButtonLink>

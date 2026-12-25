@@ -46,7 +46,7 @@ public class ReceiptService {
         }
         String title = academicYearId == null
                 ? "All payment receipts"
-                : "Payment receipts — " + payments.get(0).getAcademicYear().getCode();
+                : "Payment receipts: " + payments.get(0).getAcademicYear().getCode();
         return buildPdf(payments, title);
     }
 
@@ -81,9 +81,9 @@ public class ReceiptService {
                 addRow(table, "Academic year", payment.getAcademicYear().getCode(), labelFont, bodyFont);
                 addRow(table, "Category", payment.getFeeCategory().getName(), labelFont, bodyFont);
                 addRow(table, "Amount paid", payment.getAmount() + " " + payment.getCurrency(), labelFont, bodyFont);
-                addRow(table, "Method", payment.getMethod() != null ? payment.getMethod() : "—", labelFont, bodyFont);
-                addRow(table, "Note", payment.getNote() != null ? payment.getNote() : "—", labelFont, bodyFont);
-                addRow(table, "Recorded by", payment.getRecordedBy() != null ? payment.getRecordedBy() : "—", labelFont, bodyFont);
+                addRow(table, "Method", payment.getMethod() != null ? payment.getMethod() : "-", labelFont, bodyFont);
+                addRow(table, "Note", payment.getNote() != null ? payment.getNote() : "-", labelFont, bodyFont);
+                addRow(table, "Recorded by", payment.getRecordedBy() != null ? payment.getRecordedBy() : "-", labelFont, bodyFont);
                 document.add(table);
                 document.add(new Paragraph("Thank you for your payment.", small));
                 document.add(Chunk.NEWLINE);

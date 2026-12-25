@@ -281,7 +281,7 @@ export function ClassDetailPage() {
                 <tr key={s.id}>
                   <td>{s.studentNumber}</td>
                   <td>{s.lastName} {s.firstName}</td>
-                  <td>{s.gender || '—'}</td>
+                  <td>{s.gender || '-'}</td>
                   <td>
                     <div className="actions">
                       <ButtonLink to={`/students/${s.id}`}>Open</ButtonLink>
@@ -498,7 +498,7 @@ export function ClassDetailPage() {
             >
               <option value="">Select…</option>
               {availableSubjects.map((s) => (
-                <option key={s.id} value={s.id}>{s.code} — {s.name}</option>
+                <option key={s.id} value={s.id}>{s.code}: {s.name}</option>
               ))}
             </select>
           </label>
@@ -519,7 +519,7 @@ export function ClassDetailPage() {
 
       <Modal
         open={!!coefEdit}
-        title={`Edit coefficient — ${coefEdit?.name ?? ''}`}
+        title={`Edit coefficient: ${coefEdit?.name ?? ''}`}
         onClose={() => setCoefEdit(null)}
         footer={
           <>

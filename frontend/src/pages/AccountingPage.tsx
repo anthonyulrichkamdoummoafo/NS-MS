@@ -267,7 +267,7 @@ export function AccountingPage() {
                   <strong>{a.studentName}</strong>
                   <div className="muted">{a.studentNumber}</div>
                 </td>
-                <td>{a.schoolClassName || '—'}</td>
+                <td>{a.schoolClassName || '-'}</td>
                 <td>{money(a.totalDue)}</td>
                 <td>{money(a.totalPaid)}</td>
                 <td><strong>{money(a.totalBalance)}</strong></td>
@@ -294,7 +294,7 @@ export function AccountingPage() {
         open={feesMode !== null && !!detail}
         title={
           detail
-            ? `${feesMode === 'view' ? 'Fees (read)' : 'Fees (edit)'} — ${detail.studentName}`
+            ? `${feesMode === 'view' ? 'Fees (read)' : 'Fees (edit)'}: ${detail.studentName}`
             : 'Fees'
         }
         onClose={closeFees}
@@ -400,7 +400,7 @@ export function AccountingPage() {
                       <option value="">Select fee…</option>
                       {detail.lines.map((l) => (
                         <option key={l.feeCategoryId} value={l.feeCategoryId}>
-                          {l.feeCategoryName}{l.label ? ` — ${l.label}` : ''} (left {money(l.balance)})
+                          {l.feeCategoryName}{l.label ? `: ${l.label}` : ''} (left {money(l.balance)})
                         </option>
                       ))}
                     </select>
@@ -486,8 +486,8 @@ export function AccountingPage() {
                       <td>{new Date(p.paidAt).toLocaleString()}</td>
                       <td>{p.feeCategoryName}</td>
                       <td>{money(p.amount)} {p.currency}</td>
-                      <td>{p.method || '—'}</td>
-                      <td>{p.note || '—'}</td>
+                      <td>{p.method || '-'}</td>
+                      <td>{p.note || '-'}</td>
                       <td>
                         <button
                           type="button"

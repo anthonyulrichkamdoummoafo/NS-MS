@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { NotificationsBell } from './NotificationsBell'
 import { ProfileMenu } from './ProfileMenu'
+import { LegalLinks } from '../pages/LegalPages'
 
 export function AppLayout() {
   const [navOpen, setNavOpen] = useState(false)
@@ -38,8 +39,8 @@ export function AppLayout() {
           <NavLink to="/import">Import Excel</NavLink>
           <NavLink to="/profile">Profile & theme</NavLink>
         </nav>
-        <div className="sidebar-footer desktop-only muted tiny">
-          Use the header for notifications & account
+        <div className="sidebar-footer">
+          <LegalLinks />
         </div>
       </aside>
       {navOpen && (

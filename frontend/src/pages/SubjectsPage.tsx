@@ -223,7 +223,7 @@ export function SubjectsPage() {
       <Modal open={mode === 'view'} title="Subject" onClose={() => setMode(null)} wide>
         {selected && (
           <>
-            <p><strong>{selected.code}</strong> — {selected.name}</p>
+            <p><strong>{selected.code}</strong>: {selected.name}</p>
             <p className="muted">{selected.description || 'No description'}</p>
             <p>Status: {selected.active ? 'Active' : 'Inactive'}</p>
             <h3>Assigned classes ({years.find((y) => y.id === effectiveYearId)?.code})</h3>

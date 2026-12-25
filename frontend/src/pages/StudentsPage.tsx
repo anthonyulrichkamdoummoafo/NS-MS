@@ -223,8 +223,8 @@ export function StudentsPage() {
                 <td>{s.lastName} {s.firstName}</td>
                 <td>{s.enrollments.find((e) => e.academicYearId === effectiveYearId)?.schoolClassName
                   ?? s.enrollments[0]?.schoolClassName
-                  ?? '—'}</td>
-                <td>{(s.parents ?? []).map((p) => `${p.lastName} ${p.firstName}`).join(', ') || '—'}</td>
+                  ?? '-'}</td>
+                <td>{(s.parents ?? []).map((p) => `${p.lastName} ${p.firstName}`).join(', ') || '-'}</td>
                 <td>
                   <div className="actions">
                     <button type="button" className="secondary" onClick={() => openView(s)}>View</button>
@@ -266,7 +266,7 @@ export function StudentsPage() {
             <label>
               Gender
               <select value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
-                <option value="">—</option>
+                <option value="">-</option>
                 <option value="M">M</option>
                 <option value="F">F</option>
               </select>
@@ -319,8 +319,8 @@ export function StudentsPage() {
       <Modal open={mode === 'view'} title="Student" onClose={() => setMode(null)} wide>
         {selected && (
           <>
-            <p><strong>{selected.studentNumber}</strong> — {selected.lastName} {selected.firstName}</p>
-            <p className="muted">Gender: {selected.gender || '—'}</p>
+            <p><strong>{selected.studentNumber}</strong>: {selected.lastName} {selected.firstName}</p>
+            <p className="muted">Gender: {selected.gender || '-'}</p>
             <h3>Enrollments</h3>
             <ul>
               {selected.enrollments.map((e) => (
@@ -333,7 +333,7 @@ export function StudentsPage() {
             ) : (
               <ul>
                 {(selected.parents ?? []).map((p) => (
-                  <li key={p.id}>{p.parentNumber} — {p.lastName} {p.firstName} · {p.email || p.phone || 'no contact'}</li>
+                  <li key={p.id}>{p.parentNumber}: {p.lastName} {p.firstName} · {p.email || p.phone || 'no contact'}</li>
                 ))}
               </ul>
             )}

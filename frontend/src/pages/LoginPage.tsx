@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { LegalLinks } from './LegalPages'
 
 export function LoginPage() {
   const { token, login } = useAuth()
@@ -46,6 +47,7 @@ export function LoginPage() {
         </label>
         {error && <p className="error">{error}</p>}
         <button disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
+        <LegalLinks />
       </form>
     </div>
   )
