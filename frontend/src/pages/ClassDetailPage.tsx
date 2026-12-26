@@ -506,8 +506,8 @@ export function ClassDetailPage() {
             Coefficient
             <input
               type="number"
-              min="0.01"
-              step="0.01"
+              min="1"
+              step="1"
               value={assignForm.coefficient}
               onChange={(e) => setAssignForm({ ...assignForm, coefficient: e.target.value })}
               required
@@ -541,8 +541,8 @@ export function ClassDetailPage() {
               Coefficient
               <input
                 type="number"
-                min="0.01"
-                step="0.01"
+                min="1"
+                step="1"
                 value={coefEdit.coefficient}
                 onChange={(e) => setCoefEdit({ ...coefEdit, coefficient: e.target.value })}
                 required

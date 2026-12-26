@@ -407,7 +407,7 @@ export function AccountingPage() {
                   </label>
                   <label>
                     Amount
-                    <input type="number" min="0.01" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} required />
+                    <input type="number" min="1" step="1" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} required />
                   </label>
                   <label>
                     Method
