@@ -232,12 +232,14 @@ public final class Dtos {
     public record ProfileUpdateRequest(String displayName, String theme) {}
 
     public record NotificationItem(
-            String id,
-            String severity,
-            String title,
-            String detail,
-            String href,
-            Instant createdAt) {}
+            String id, String severity, String title, String detail, String href,
+            java.time.Instant createdAt, boolean read) {
+        public NotificationItem(String id, String severity, String title, String detail,
+                                String href, java.time.Instant createdAt) {
+            this(id, severity, title, detail, href, createdAt, false);
+        }
+    }
+
     public record NotificationsResponse(int count, List<NotificationItem> items) {}
 
     public record ImportResult(int imported, int skipped, int payments, String message) {}

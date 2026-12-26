@@ -1,5 +1,11 @@
 package com.nsms.service;
 
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+
 import com.nsms.domain.Enrollment;
 import com.nsms.domain.EnrollmentStatus;
 import com.nsms.domain.SchoolClass;
@@ -25,13 +31,19 @@ public class NotificationService {
     private final SchoolClassRepository schoolClassRepository;
     private final StudentGuardianRepository studentGuardianRepository;
     private final FeeService feeService;
+    private final ReportService reportService;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     public NotificationService(
             EnrollmentRepository enrollmentRepository,
             SchoolClassRepository schoolClassRepository,
             StudentGuardianRepository studentGuardianRepository,
-            FeeService feeService
+            FeeService feeService,
+            ReportService reportService,
+            org.springframework.jdbc.core.JdbcTemplate jdbc
     ) {
+        this.reportService = reportService;
+        this.jdbc = jdbc;
         this.enrollmentRepository = enrollmentRepository;
         this.schoolClassRepository = schoolClassRepository;
         this.studentGuardianRepository = studentGuardianRepository;
@@ -39,7 +51,7 @@ public class NotificationService {
     }
 
     @Transactional(readOnly = true)
-    public NotificationsResponse forYear(Long academicYearId) {
+    public NotificationsResponse forYear(Long academicYearId, String username, boolean money) {
         List<NotificationItem> items = new ArrayList<>();
         Instant now = Instant.now();
 
@@ -115,8 +127,32 @@ public class NotificationService {
             ));
         }
 
+        for (var r : reportService.ready()) {
+            String name = YearMonth.parse(r.month())
+                    .format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH));
+            items.add(new NotificationItem("report-" + r.month(), "info", "Monthly report ready",
+                    "The fee report for " + name + " is ready", "/reports?month=" + r.month(), r.readyAt()));
+        }
+        if (!money) items.removeIf(n -> n.id().startsWith("fees-") || n.id().startsWith("report-"));
+
         severitySort(items);
-        return new NotificationsResponse(items.size(), items);
+        Set<String> seen = new HashSet<>(jdbc.queryForList(
+                "SELECT item_key FROM notification_read WHERE username = ?", String.class, username));
+        // The key includes the text, so an alert whose figures change shows as new again.
+        List<NotificationItem> result = items.stream().map(n -> {
+            String key = n.id() + ":" + Integer.toHexString(n.detail().hashCode());
+            return new NotificationItem(key, n.severity(), n.title(), n.detail(), n.href(),
+                    n.createdAt(), seen.contains(key));
+        }).toList();
+        return new NotificationsResponse((int) result.stream().filter(n -> !n.read()).count(), result);
+    }
+
+    @Transactional
+    public void markRead(String username, List<String> keys) {
+        for (String key : keys) {
+            if (key == null || key.length() > 100) continue;
+            jdbc.update("INSERT IGNORE INTO notification_read (username, item_key) VALUES (?, ?)", username, key);
+        }
     }
 
     private static void severitySort(List<NotificationItem> items) {

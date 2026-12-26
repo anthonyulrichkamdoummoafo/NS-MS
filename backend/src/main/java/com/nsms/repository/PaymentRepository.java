@@ -8,6 +8,9 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
+    java.util.Optional<Payment> findFirstByOrderByPaidAtAsc();
+    java.util.List<Payment> findByPaidAtGreaterThanEqualAndPaidAtLessThanOrderByPaidAtAsc(
+            java.time.Instant from, java.time.Instant to);
     List<Payment> findByStudentIdOrderByPaidAtDesc(Long studentId);
     List<Payment> findByStudentIdAndAcademicYearIdOrderByPaidAtDesc(Long studentId, Long academicYearId);
     List<Payment> findByAcademicYearIdOrderByPaidAtDesc(Long academicYearId);

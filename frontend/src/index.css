@@ -419,3 +419,11 @@ button.linkish:hover { text-decoration: underline; }
 .legal-page { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem; line-height: 1.6; }
 .legal-links { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; }
 .legal-links a { color: inherit; }
+
+.notif-item.is-read { opacity: 0.6; }
+.report-controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+.report table { width: 100%; border-collapse: collapse; }
+.report th, .report td { text-align: left; padding: 0.4rem; border-bottom: 1px solid var(--line); }
+@media print {
+  header, aside, .report-controls { display: none !important; }
+}

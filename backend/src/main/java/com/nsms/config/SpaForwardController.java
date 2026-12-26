@@ -14,6 +14,7 @@ public class SpaForwardController {
             "/login",
             "/privacy",
             "/terms",
+            "/reports",
             "/years",
             "/years/**",
             "/classes",

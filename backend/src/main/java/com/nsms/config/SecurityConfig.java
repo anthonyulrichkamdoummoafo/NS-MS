@@ -59,7 +59,7 @@ public class SecurityConfig {
                         .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // Own profile: any signed-in user
-                        .requestMatchers("/api/profile/**").authenticated()
+                        .requestMatchers("/api/profile/**", "/api/notifications/read").authenticated()
                         // Money: administrators and accountants only
                         .requestMatchers("/api/accounting/**").hasAnyRole("ADMIN", "ACCOUNTANT")
                         .requestMatchers(HttpMethod.POST, "/api/students/*/notify-payment").hasAnyRole("ADMIN", "ACCOUNTANT")

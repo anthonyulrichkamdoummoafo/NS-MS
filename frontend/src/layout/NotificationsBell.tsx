@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import { useAcademicYears } from '../hooks/useAcademicYears'
@@ -11,6 +11,7 @@ type NotificationItem = {
   detail: string
   href?: string
   createdAt: string
+  read: boolean
 }
 
 type NotificationsResponse = {
@@ -28,8 +29,14 @@ export function NotificationsBell() {
     queryFn: () =>
       api<NotificationsResponse>(`/api/notifications?academicYearId=${effectiveYearId}`),
     enabled: typeof effectiveYearId === 'number',
-    refetchInterval: 60_000,
+    refetchInterval: 15_000,
   })
+
+  const client = useQueryClient()
+  async function markRead(keys: string[]) {
+    await api('/api/notifications/read', { method: 'POST', body: JSON.stringify(keys) })
+    await client.invalidateQueries({ queryKey: ['notifications'] })
+  }
 
   useEffect(() => {
     function onDoc(e: MouseEvent) {
@@ -60,15 +67,20 @@ export function NotificationsBell() {
       {open && (
         <div className="header-popover notif-popover" role="menu">
           <div className="header-popover-title">Notifications</div>
+          {count > 0 && (
+            <button type="button" onClick={() => markRead(items.filter((i) => !i.read).map((i) => i.id))}>
+              Mark all as read
+            </button>
+          )}
           {notifications.isLoading && <p className="muted tiny">Loading…</p>}
           {!notifications.isLoading && items.length === 0 && (
             <p className="muted tiny">All clear for this year.</p>
           )}
           <ul className="notif-list">
             {items.map((item) => (
-              <li key={item.id} className={`notif-item severity-${item.severity}`}>
+              <li key={item.id} className={`notif-item severity-${item.severity}${item.read ? ' is-read' : ''}`}>
                 {item.href ? (
-                  <Link to={item.href} onClick={() => setOpen(false)}>
+                  <Link to={item.href} onClick={() => { setOpen(false); void markRead([item.id]) }}>
                     <strong>{item.title}</strong>
                     <span>{item.detail}</span>
                   </Link>

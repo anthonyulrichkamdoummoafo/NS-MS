@@ -36,6 +36,7 @@ export function AppLayout() {
           <NavLink to="/parents">Parents</NavLink>
           <NavLink to="/teachers">Teachers</NavLink>
           <NavLink to="/accounting">Accounting</NavLink>
+          <NavLink to="/reports">Monthly reports</NavLink>
           <NavLink to="/import">Import Excel</NavLink>
           <NavLink to="/profile">Profile & theme</NavLink>
         </nav>

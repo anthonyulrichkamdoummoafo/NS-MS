@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { AppLayout } from './layout/AppLayout'
 import { AccountingPage } from './pages/AccountingPage'
+import { ReportsPage } from './pages/ReportsPage'
 import { ClassDetailPage } from './pages/ClassDetailPage'
 import { ClassesPage } from './pages/ClassesPage'
 import { DashboardPage } from './pages/DashboardPage'
@@ -55,6 +56,7 @@ export default function App() {
               <Route path="parents" element={<ParentsPage />} />
               <Route path="teachers" element={<TeachersPage />} />
               <Route path="accounting" element={<AccountingPage />} />
+              <Route path="reports" element={<ReportsPage />} />
               <Route path="import" element={<ImportPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>

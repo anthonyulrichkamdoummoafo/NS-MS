@@ -18,7 +18,16 @@ public class NotificationController {
     }
 
     @GetMapping
-    public NotificationsResponse list(@RequestParam Long academicYearId) {
-        return notificationService.forYear(academicYearId);
+    public NotificationsResponse list(@RequestParam Long academicYearId,
+                                      org.springframework.security.core.Authentication auth) {
+        boolean money = auth.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_ACCOUNTANT"));
+        return notificationService.forYear(academicYearId, auth.getName(), money);
+    }
+
+    @org.springframework.web.bind.annotation.PostMapping("/read")
+    public void read(@org.springframework.web.bind.annotation.RequestBody java.util.List<String> keys,
+                     org.springframework.security.core.Authentication auth) {
+        notificationService.markRead(auth.getName(), keys);
     }
 }
