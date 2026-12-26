@@ -129,7 +129,8 @@ public class ExcelImportService {
 
                 String[] parts = splitName(name);
                 Student student = new Student();
-                student.setStudentNumber(personNumberGenerator.allocate(year.getStartYear()));
+                student.setStudentNumber(personNumberGenerator.allocatePupil(
+                    schoolClass.getGradeLevel().getCode(), year.getStartYear()));
                 student.setFirstName(parts[0]);
                 student.setLastName(parts[1]);
                 student = studentRepository.save(student);

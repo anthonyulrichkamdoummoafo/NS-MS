@@ -69,7 +69,8 @@ public class StudentService {
         }
 
         Student student = new Student();
-        student.setStudentNumber(personNumberGenerator.allocate(year.getStartYear()));
+        student.setStudentNumber(personNumberGenerator.allocatePupil(
+                    schoolClass.getGradeLevel().getCode(), year.getStartYear()));
         student.setFirstName(request.firstName().trim());
         student.setLastName(request.lastName().trim());
         student.setDateOfBirth(request.dateOfBirth());

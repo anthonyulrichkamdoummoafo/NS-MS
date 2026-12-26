@@ -218,7 +218,7 @@ export function AccountingPage() {
             <input
               value={nameFilter}
               onChange={(e) => setNameFilter(e.target.value)}
-              placeholder="e.g. Nguifo or 2025-0042"
+              placeholder="e.g. Nguifo or 01P126"
             />
           </label>
           <label>
