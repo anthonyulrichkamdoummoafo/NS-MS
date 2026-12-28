@@ -258,7 +258,7 @@ public class FeeService {
         }
     }
 
-    private BigDecimal resolveTuitionAmount(AcademicYear year, SchoolClass schoolClass) {
+    public BigDecimal resolveTuitionAmount(AcademicYear year, SchoolClass schoolClass) {
         return feeStructureRepository
                 .findFirstByAcademicYearIdAndFeeCategory_CodeAndSchoolClassId(
                         year.getId(), "TUITION", schoolClass.getId())

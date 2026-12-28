@@ -5,6 +5,7 @@ import { api } from '../api/client'
 import { BackButton } from '../components/BackButton'
 import { ButtonLink } from '../components/ButtonLink'
 import { Modal } from '../components/Modal'
+import { OldPupilFees } from '../components/OldPupilFees'
 import type { ClassDetail, GradeLevel, Subject, Teacher } from '../api/types'
 
 export function ClassDetailPage() {
@@ -195,6 +196,7 @@ export function ClassDetailPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['class-fees', c!.academicYearId, id] })
       qc.invalidateQueries({ queryKey: ['accounts'] })
+      qc.invalidateQueries({ queryKey: ['old-fees'] })
       setFeeMsg('School fees saved for this class (applied to enrolled pupils)')
       setFeeErr('')
       classFees.refetch()
@@ -295,6 +297,8 @@ export function ClassDetailPage() {
         )}
       </div>
 
+      <OldPupilFees classId={id!} />
+
       <div className="panel">
         <div className="toolbar">
           <div>
@@ -318,9 +322,7 @@ export function ClassDetailPage() {
           <label>
             Amount (XAF)
             <input
-              type="number"
-              min="0"
-              step="1"
+              type="number" min="0" step="any"
               value={feeAmount}
               onChange={(e) => setFeeAmount(e.target.value)}
               required

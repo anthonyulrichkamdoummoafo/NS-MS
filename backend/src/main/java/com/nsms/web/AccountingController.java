@@ -22,7 +22,11 @@ public class AccountingController {
     private final FeeService feeService;
     private final ReceiptService receiptService;
 
-    public AccountingController(FeeService feeService, ReceiptService receiptService) {
+    private final com.nsms.service.OldFeeService oldFees;
+
+    public AccountingController(FeeService feeService, ReceiptService receiptService,
+                                com.nsms.service.OldFeeService oldFees) {
+        this.oldFees = oldFees;
         this.feeService = feeService;
         this.receiptService = receiptService;
     }
@@ -45,7 +49,9 @@ public class AccountingController {
 
     @PutMapping("/structures/class-fee")
     public FeeStructureResponse upsertClassFee(@Valid @RequestBody ClassFeeUpsertRequest request) {
-        return feeService.upsertClassFee(request);
+        var saved = feeService.upsertClassFee(request);
+        oldFees.apply(request.schoolClassId()); // Old pupils keep the Old fee
+        return saved;
     }
 
     @GetMapping("/accounts")

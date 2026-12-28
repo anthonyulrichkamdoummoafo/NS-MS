@@ -36,6 +36,8 @@ public class ExcelImportService {
     private final FeeCategoryRepository feeCategoryRepository;
     private final Path excelDir;
 
+    private final OldFeeService oldFees;
+
     public ExcelImportService(
             AcademicYearRepository academicYearRepository,
             SchoolClassRepository schoolClassRepository,
@@ -44,8 +46,9 @@ public class ExcelImportService {
             PersonNumberGenerator personNumberGenerator,
             FeeService feeService,
             FeeCategoryRepository feeCategoryRepository,
-            @Value("${nsms.import.excel-dir}") String excelDir
-    ) {
+            @Value("${nsms.import.excel-dir}") String excelDir,
+            OldFeeService oldFees) {
+        this.oldFees = oldFees;
         this.academicYearRepository = academicYearRepository;
         this.schoolClassRepository = schoolClassRepository;
         this.studentRepository = studentRepository;
@@ -143,6 +146,10 @@ public class ExcelImportService {
                 enrollmentRepository.save(enrollment);
 
                 feeService.ensureTuitionCharge(student, year, schoolClass);
+                if (cellString(row.getCell(2)).toLowerCase(Locale.ROOT).startsWith("old")) {
+                    oldFees.markOld(student.getId(), schoolClass.getId(), true);
+                    oldFees.apply(schoolClass.getId());
+                }
 
                 BigDecimal paid = BigDecimal.ZERO;
                 for (int col = 3; col <= 7; col++) {

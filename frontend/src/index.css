@@ -427,3 +427,6 @@ button.linkish:hover { text-decoration: underline; }
 @media print {
   header, aside, .report-controls { display: none !important; }
 }
+
+.old-row { display: flex; flex-direction: row; gap: 0.6rem; align-items: center; }
+.old-row input { width: auto; }

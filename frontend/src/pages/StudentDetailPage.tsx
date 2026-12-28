@@ -275,8 +275,7 @@ export function StudentDetailPage() {
               <label>
                 Amount (XAF)
                 <input
-                  type="number"
-                  min="1" step="1"
+                  type="number" min="0.01" step="any"
                   value={pay.amount}
                   onChange={(e) => setPay({ ...pay, amount: e.target.value })}
                   required
