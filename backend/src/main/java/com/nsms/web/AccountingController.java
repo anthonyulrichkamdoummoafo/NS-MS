@@ -67,7 +67,32 @@ public class AccountingController {
     @PostMapping("/payments")
     @ResponseStatus(HttpStatus.CREATED)
     public PaymentResponse pay(@Valid @RequestBody PaymentRequest request, Authentication auth) {
-        return feeService.recordPayment(request, auth != null ? auth.getName() : "system");
+        String key = request.requestKey();
+        if (key == null || key.isBlank() || key.length() > 64) {
+            throw new com.nsms.error.ApiException(HttpStatus.BAD_REQUEST,
+                    "Refresh the page, then record the payment again");
+        }
+        var earlier = feeService.repeatOf(request);
+        if (earlier.isPresent()) return earlier.get();
+        var owed = feeService.balance(request.studentId(), request.academicYearId(), request.feeCategoryId());
+        if (!Boolean.TRUE.equals(request.confirmOverpayment()) && request.amount().compareTo(owed) > 0) {
+            throw new com.nsms.error.ApiException(HttpStatus.CONFLICT,
+                    "More than the balance: " + owed.max(java.math.BigDecimal.ZERO).toPlainString()
+                            + " XAF is left to pay for this fee.");
+        }
+        try {
+            return feeService.recordPayment(request, auth != null ? auth.getName() : "system");
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            // Another copy of this request was saved a moment ago: the database allows one.
+            return feeService.repeatOf(request).orElseThrow(() -> e);
+        }
+    }
+
+    @PostMapping("/payments/{paymentId}/cancel")
+    public PaymentResponse cancel(@PathVariable Long paymentId,
+                                  @Valid @RequestBody com.nsms.web.dto.Dtos.CancelRequest request,
+                                  Authentication auth) {
+        return feeService.cancel(paymentId, request.reason(), auth.getName());
     }
 
     @PostMapping("/charges")

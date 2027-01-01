@@ -430,3 +430,6 @@ button.linkish:hover { text-decoration: underline; }
 
 .old-row { display: flex; flex-direction: row; gap: 0.6rem; align-items: center; }
 .old-row input { width: auto; }
+
+tr.cancelled td:nth-child(-n+5) { text-decoration: line-through; opacity: 0.6; }
+.cancelled-note { font-size: 0.85rem; }

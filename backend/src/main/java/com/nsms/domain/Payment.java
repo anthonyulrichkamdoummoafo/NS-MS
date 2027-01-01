@@ -22,6 +22,22 @@ public class Payment {
     private String note;
     @Column(name = "recorded_by") private String recordedBy;
 
+    @Column(name = "request_key", length = 64, unique = true) private String requestKey;
+    @Column(name = "cancelled_at") private Instant cancelledAt;
+    @Column(name = "cancelled_by", length = 100) private String cancelledBy;
+    @Column(name = "cancel_reason") private String cancelReason;
+
+    public String getRequestKey() { return requestKey; }
+    public void setRequestKey(String requestKey) { this.requestKey = requestKey; }
+    public Instant getCancelledAt() { return cancelledAt; }
+    public String getCancelledBy() { return cancelledBy; }
+    public String getCancelReason() { return cancelReason; }
+    public void cancel(String by, String reason) {
+        this.cancelledAt = Instant.now();
+        this.cancelledBy = by;
+        this.cancelReason = reason;
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Student getStudent() { return student; }

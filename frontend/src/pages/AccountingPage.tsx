@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { PaymentActions, sendPayment } from '../payments'
 import { api } from '../api/client'
 import { downloadPdf } from '../api/download'
 import { ButtonLink } from '../components/ButtonLink'
@@ -9,6 +10,9 @@ import type { SchoolClass } from '../api/types'
 
 type Category = { id: number; code: string; name: string }
 type Payment = {
+  cancelledAt?: string | null
+  cancelledBy?: string | null
+  cancelReason?: string | null
   id: number
   feeCategoryName: string
   amount: number
@@ -130,17 +134,15 @@ export function AccountingPage() {
   }
 
   const recordPay = useMutation({
+    networkMode: 'always', // fail at once when offline instead of waiting
     mutationFn: () =>
-      api('/api/accounting/payments', {
-        method: 'POST',
-        body: JSON.stringify({
+      sendPayment({
           studentId,
           academicYearId: effectiveYear,
           feeCategoryId: pay.feeCategoryId,
           amount: Number(pay.amount),
           method: pay.method,
           note: pay.note,
-        }),
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['accounts'] })
@@ -149,7 +151,10 @@ export function AccountingPage() {
       setErr('')
       setPay((p) => ({ ...p, amount: '', note: '' }))
     },
-    onError: (e: Error) => setErr(e.message),
+    onError: (e: Error) => {
+      qc.invalidateQueries({ queryKey: ['account', studentId] })
+      setErr(e.message)
+    },
   })
 
   const addCharge = useMutation({
@@ -482,25 +487,15 @@ export function AccountingPage() {
                 </thead>
                 <tbody>
                   {(detail.payments ?? []).map((p) => (
-                    <tr key={p.id}>
+                    <tr key={p.id} className={p.cancelledAt ? 'cancelled' : undefined}>
                       <td>{new Date(p.paidAt).toLocaleString()}</td>
                       <td>{p.feeCategoryName}</td>
                       <td>{money(p.amount)} {p.currency}</td>
                       <td>{p.method || '-'}</td>
                       <td>{p.note || '-'}</td>
                       <td>
-                        <button
-                          type="button"
-                          className="secondary"
-                          onClick={() =>
-                            downloadPdf(
-                              `/api/accounting/payments/${p.id}/receipt.pdf`,
-                              `receipt-${detail.studentNumber}-${p.id}.pdf`,
-                            )
-                          }
-                        >
-                          PDF
-                        </button>
+                        <PaymentActions payment={p} onReceipt={() =>
+                            downloadPdf(`/api/accounting/payments/${p.id}/receipt.pdf`, `receipt-${detail.studentNumber}-${p.id}.pdf`)} />
                       </td>
                     </tr>
                   ))}

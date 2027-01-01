@@ -33,6 +33,9 @@ public class ReceiptService {
     public byte[] receiptForPayment(Long paymentId) {
         Payment payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payment not found"));
+        if (payment.getCancelledAt() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "This payment was cancelled, so it has no receipt");
+        }
         return buildPdf(List.of(payment), "Payment receipt #" + payment.getId());
     }
 
@@ -41,6 +44,7 @@ public class ReceiptService {
         List<Payment> payments = academicYearId == null
                 ? paymentRepository.findByStudentIdOrderByPaidAtDesc(studentId)
                 : paymentRepository.findByStudentIdAndAcademicYearIdOrderByPaidAtDesc(studentId, academicYearId);
+        payments = payments.stream().filter(p -> p.getCancelledAt() == null).toList();
         if (payments.isEmpty()) {
             throw new ApiException(HttpStatus.NOT_FOUND, "No payments found for this pupil");
         }

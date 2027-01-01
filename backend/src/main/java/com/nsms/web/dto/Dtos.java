@@ -166,11 +166,20 @@ public final class Dtos {
 
     public record PaymentRequest(
             @NotNull Long studentId, @NotNull Long academicYearId, @NotNull Long feeCategoryId,
-            @NotNull @DecimalMin("0.01") BigDecimal amount, String method, String note) {}
+            @NotNull @DecimalMin("0.01") BigDecimal amount, String method, String note,
+            String requestKey, Boolean confirmOverpayment) {
+        public PaymentRequest(Long studentId, Long academicYearId, Long feeCategoryId,
+                              BigDecimal amount, String method, String note) {
+            this(studentId, academicYearId, feeCategoryId, amount, method, note, null, false);
+        }
+    }
+    public record CancelRequest(
+            @NotBlank @jakarta.validation.constraints.Size(max = 255) String reason) {}
     public record PaymentResponse(
             Long id, Long studentId, String studentName, String studentNumber,
             Long academicYearId, Long feeCategoryId, String feeCategoryName,
-            BigDecimal amount, String currency, Instant paidAt, String method, String note) {}
+            BigDecimal amount, String currency, Instant paidAt, String method, String note,
+            Instant cancelledAt, String cancelledBy, String cancelReason) {}
 
     public record ChargeLine(
             Long chargeId, Long feeCategoryId, String feeCategoryCode, String feeCategoryName,

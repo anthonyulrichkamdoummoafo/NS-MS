@@ -162,6 +162,7 @@ public class FeeService {
         payment.setMethod(request.method());
         payment.setNote(request.note());
         payment.setRecordedBy(recordedBy);
+        payment.setRequestKey(request.requestKey());
         payment = paymentRepository.save(payment);
         return toPayment(payment);
     }
@@ -287,12 +288,50 @@ public class FeeService {
         );
     }
 
+    /** The payment already saved under this one-time key, if the request is a repeat. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<PaymentResponse> repeatOf(PaymentRequest request) {
+        return paymentRepository.findByRequestKey(request.requestKey()).map(p -> {
+            if (!p.getStudent().getId().equals(request.studentId())
+                    || !p.getAcademicYear().getId().equals(request.academicYearId())
+                    || !p.getFeeCategory().getId().equals(request.feeCategoryId())
+                    || p.getAmount().compareTo(request.amount().setScale(2, java.math.RoundingMode.HALF_UP)) != 0) {
+                throw new ApiException(HttpStatus.CONFLICT,
+                        "This request was already used for another payment. Check the payment history.");
+            }
+            return toPayment(p);
+        });
+    }
+
+    /** What is still owed in one fee category. Negative means the pupil has credit. */
+    @Transactional(readOnly = true)
+    public BigDecimal balance(Long studentId, Long yearId, Long categoryId) {
+        BigDecimal due = studentChargeRepository.findByStudentIdAndAcademicYearId(studentId, yearId).stream()
+                .filter(c -> c.getFeeCategory().getId().equals(categoryId))
+                .map(StudentCharge::getAmountDue)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return due.subtract(paymentRepository.sumPaid(studentId, yearId, categoryId));
+    }
+
+    /** Keeps the record, and leaves it out of every total. */
+    @Transactional
+    public PaymentResponse cancel(Long paymentId, String reason, String by) {
+        Payment payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payment not found"));
+        if (payment.getCancelledAt() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "This payment is already cancelled");
+        }
+        payment.cancel(by, reason.trim());
+        return toPayment(payment);
+    }
+
     private PaymentResponse toPayment(Payment p) {
         return new PaymentResponse(
                 p.getId(), p.getStudent().getId(),
                 p.getStudent().getLastName() + " " + p.getStudent().getFirstName(),
                 p.getStudent().getStudentNumber(),
                 p.getAcademicYear().getId(), p.getFeeCategory().getId(), p.getFeeCategory().getName(),
-                p.getAmount(), p.getCurrency(), p.getPaidAt(), p.getMethod(), p.getNote());
+                p.getAmount(), p.getCurrency(), p.getPaidAt(), p.getMethod(), p.getNote(),
+                p.getCancelledAt(), p.getCancelledBy(), p.getCancelReason());
     }
 }

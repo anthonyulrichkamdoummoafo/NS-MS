@@ -79,7 +79,7 @@ line = call('GET', account_url, token=T)[1]['lines'][0]
 call('POST', f"/api/accounting/charges?studentId={pupil['id']}&academicYearId={year}"
              f"&feeCategoryId={line['feeCategoryId']}&amount=5000", token=T)
 call('POST', '/api/accounting/payments', {'studentId': pupil['id'], 'academicYearId': year,
-     'feeCategoryId': line['feeCategoryId'], 'amount': 1000}, T)
+     'feeCategoryId': line['feeCategoryId'], 'amount': 1000, 'requestKey': 'smoke-' + str(pupil['id'])}, T)
 account = call('GET', account_url, token=T)[1]
 check('payment counted once across two charges', float(account['totalPaid']) == 1000)
 check('pupil with payments cannot be deleted (409)', call('DELETE', f"/api/students/{pupil['id']}", token=T)[0] == 409)
